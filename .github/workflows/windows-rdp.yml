@@ -8,8 +8,7 @@ name: Windows Cloud RDP
 on:
   # 保留手动触发入口
   workflow_dispatch:
-  # 每48小时自动重新触发一次（UTC时间）
-  # 分 时 日 月 周
+  # 每30天0点触发一次（UTC时间）；若需每48小时可改为 '0 */48 * * *'
   schedule:
     - cron: '0 0 */30 * *'
 
@@ -18,12 +17,12 @@ jobs:
     # 使用最新版 Windows Server 虚拟机（2核 8GB RAM）
     runs-on: windows-latest
 
-    # runs-on: windows-latest				 2核  8GB
-    # runs-on: windows-latest-8-cores		 8核 16GB
-    # runs-on: windows-latest-16-cores		16核 32GB
-    # runs-on: windows-latest-32-cores		32核 64GB
+    # runs-on: windows-latest                 2核  8GB
+    # runs-on: windows-latest-8-cores         8核 16GB
+    # runs-on: windows-latest-16-cores        16核 32GB
+    # runs-on: windows-latest-32-cores        32核 64GB
 
-	# GitHub 托管运行器常见单任务上限为 360 分钟（6小时）
+    # GitHub 托管运行器常见单任务上限为 360 分钟（6小时）
     timeout-minutes: 360
 
     steps:
