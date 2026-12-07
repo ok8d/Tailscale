@@ -18,12 +18,12 @@ jobs:
     # 使用最新版 Windows Server 虚拟机（2核 8GB RAM）
     runs-on: windows-latest
 
-    # runs-on: windows-latest				 2核  8GB
-    # runs-on: windows-latest-8-cores		 8核 16GB
-    # runs-on: windows-latest-16-cores		16核 32GB
-    # runs-on: windows-latest-32-cores		32核 64GB
+    # runs-on: windows-latest                 2核  8GB
+    # runs-on: windows-latest-8-cores         8核 16GB
+    # runs-on: windows-latest-16-cores        16核 32GB
+    # runs-on: windows-latest-32-cores        32核 64GB
 
-	# GitHub 托管运行器常见单任务上限为 360 分钟（6小时）
+    # GitHub 托管运行器常见单任务上限为 360 分钟（6小时）
     timeout-minutes: 360
 
     steps:
@@ -57,15 +57,14 @@ jobs:
           $digits = '23456789'.ToCharArray()
           $syms   = '!@#$%^&*'.ToCharArray()
 
-          $chars = @(
-            ($upper  | Get-Random -Count 3)
-            ($lower  | Get-Random -Count 5)
-            ($digits | Get-Random -Count 4)
-            ($syms   | Get-Random -Count 4)
-          )
+          $chars = @()
+          $chars += ($upper  | Get-Random -Count 3)
+          $chars += ($lower  | Get-Random -Count 5)
+          $chars += ($digits | Get-Random -Count 4)
+          $chars += ($syms   | Get-Random -Count 4)
           $PasswordPlain = -join ($chars | Sort-Object { Get-Random })
 
-          # 写入 GITHUB_ENV 供后续 Step 读取打印
+          # 写入 GITHUB_ENV 供后续 Step 读取
           "RDP_PASSWORD=$PasswordPlain" | Out-File -FilePath $Env:GITHUB_ENV -Encoding utf8 -Append
 
           # 将明文密码转为 PowerShell 安全字符串对象（New-LocalUser 要求此格式）
@@ -126,13 +125,19 @@ jobs:
             exit 1
           }
 
+          # 优先读取环境变量，若为空则回退读取 C:\rdp_pass.txt
+          $showPass = $Env:RDP_PASSWORD
+          if ([string]::IsNullOrWhiteSpace($showPass) -and (Test-Path "C:\rdp_pass.txt")) {
+            $showPass = (Get-Content "C:\rdp_pass.txt" -Raw).Trim()
+          }
+
           # 打印连接信息到 Actions 日志，方便查看
           Write-Host ""
           Write-Host "==========================================" -ForegroundColor Green
           Write-Host "  >>> RDP SERVER IS READY! <<<" -ForegroundColor Cyan
           Write-Host "  Tailscale IP : $ts_ip" -ForegroundColor Yellow
           Write-Host "  Username     : Admin" -ForegroundColor Yellow
-          Write-Host "  Password     : $Env:RDP_PASSWORD" -ForegroundColor Yellow
+          Write-Host "  Password     : $showPass" -ForegroundColor Yellow
           Write-Host "  >> Open mstsc and connect to: $ts_ip" -ForegroundColor Magenta
           Write-Host "==========================================" -ForegroundColor Green
 
